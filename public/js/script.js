@@ -1169,4 +1169,133 @@ document.addEventListener('DOMContentLoaded', function() {
             closeCalModal();
         }
     });
+
+    // ==================== GALERIE PHOTOS (Ma vision) - DÉFILEMENT ====================
+    const visionMarquee = document.querySelector('.vision-marquee');
+    const visionTrack = document.querySelector('.vision-marquee-track');
+
+    if (visionMarquee && visionTrack) {
+        var vmSetHeight = visionTrack.scrollHeight / 3;
+        visionMarquee.scrollTop = vmSetHeight;
+
+        var vmIsDown = false, vmStartY, vmStartScrollTop, vmMoved;
+        var vmSpeed = vmSetHeight / 38000; // px par ms, boucle complète ~38s
+        var vmLastFrameTime = null;
+
+        function vmWrapScroll() {
+            if (visionMarquee.scrollTop >= vmSetHeight * 2) {
+                visionMarquee.scrollTop -= vmSetHeight;
+            } else if (visionMarquee.scrollTop <= 0) {
+                visionMarquee.scrollTop += vmSetHeight;
+            }
+        }
+
+        function vmTick(timestamp) {
+            if (vmLastFrameTime === null) vmLastFrameTime = timestamp;
+            var delta = timestamp - vmLastFrameTime;
+            vmLastFrameTime = timestamp;
+
+            if (!vmIsDown) {
+                visionMarquee.scrollTop += vmSpeed * delta;
+            }
+            vmWrapScroll();
+            requestAnimationFrame(vmTick);
+        }
+        requestAnimationFrame(vmTick);
+
+        visionMarquee.addEventListener('mousedown', function(e) {
+            if (e.button !== 0) return;
+            vmIsDown = true;
+            vmMoved = false;
+            visionMarquee.classList.add('dragging');
+            vmStartY = e.pageY;
+            vmStartScrollTop = visionMarquee.scrollTop;
+        });
+
+        window.addEventListener('mousemove', function(e) {
+            if (!vmIsDown) return;
+            e.preventDefault();
+            var walk = e.pageY - vmStartY;
+            if (Math.abs(walk) > 5) vmMoved = true;
+            visionMarquee.scrollTop = vmStartScrollTop - walk;
+            vmWrapScroll();
+        });
+
+        window.addEventListener('mouseup', function() {
+            if (vmIsDown) {
+                vmIsDown = false;
+                visionMarquee.classList.remove('dragging');
+            }
+        });
+
+        visionMarquee.addEventListener('wheel', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+
+        visionMarquee.addEventListener('click', function(e) {
+            if (vmMoved) { e.preventDefault(); e.stopPropagation(); }
+        }, true);
+
+        window.addEventListener('resize', function() {
+            var ratio = visionMarquee.scrollTop / vmSetHeight;
+            vmSetHeight = visionTrack.scrollHeight / 3;
+            visionMarquee.scrollTop = vmSetHeight * ratio;
+        });
+    }
+
+    // ==================== GALERIE PHOTOS (Ma vision) - LIGHTBOX ====================
+    const galleryItems = Array.prototype.slice.call(document.querySelectorAll('.vision-gallery-item'));
+    const galleryModal = document.getElementById('gallery-modal');
+
+    if (galleryItems.length && galleryModal) {
+        const galleryModalOverlay = galleryModal.querySelector('.modal-overlay');
+        const galleryModalClose = document.getElementById('gallery-modal-close');
+        const galleryModalImg = document.getElementById('gallery-modal-img');
+        const galleryModalPrev = document.getElementById('gallery-modal-prev');
+        const galleryModalNext = document.getElementById('gallery-modal-next');
+        const galleryImages = [];
+        galleryItems.forEach(function(item) {
+            var img = item.querySelector('img');
+            var alreadyIn = galleryImages.some(function(g) { return g.src === img.src; });
+            if (!alreadyIn) galleryImages.push({ src: img.src, alt: img.alt });
+        });
+        var galleryIndex = 0;
+
+        function showGalleryImage(index) {
+            galleryIndex = ((index % galleryImages.length) + galleryImages.length) % galleryImages.length;
+            galleryModalImg.src = galleryImages[galleryIndex].src;
+            galleryModalImg.alt = galleryImages[galleryIndex].alt;
+        }
+
+        function openGalleryModal(index) {
+            showGalleryImage(index);
+            galleryModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGalleryModal() {
+            galleryModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        galleryItems.forEach(function(item) {
+            item.addEventListener('click', function() {
+                var img = item.querySelector('img');
+                var index = galleryImages.findIndex(function(g) { return g.src === img.src; });
+                openGalleryModal(index < 0 ? 0 : index);
+            });
+        });
+
+        if (galleryModalClose) galleryModalClose.addEventListener('click', closeGalleryModal);
+        if (galleryModalOverlay) galleryModalOverlay.addEventListener('click', closeGalleryModal);
+        if (galleryModalPrev) galleryModalPrev.addEventListener('click', function() { showGalleryImage(galleryIndex - 1); });
+        if (galleryModalNext) galleryModalNext.addEventListener('click', function() { showGalleryImage(galleryIndex + 1); });
+
+        document.addEventListener('keydown', function(e) {
+            if (!galleryModal.classList.contains('active')) return;
+            if (e.key === 'Escape') closeGalleryModal();
+            if (e.key === 'ArrowLeft') showGalleryImage(galleryIndex - 1);
+            if (e.key === 'ArrowRight') showGalleryImage(galleryIndex + 1);
+        });
+    }
 });

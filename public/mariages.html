@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/styles.css?v=33">
+    <link rel="stylesheet" href="css/styles.css?v=39">
 
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href="assets/images/favicon.jpg">
@@ -140,6 +140,25 @@
                     scrolling="no">
                 </iframe>
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL GALERIE PHOTOS ==================== -->
+    <div class="modal gallery-modal" id="gallery-modal">
+        <div class="modal-overlay"></div>
+        <div class="gallery-modal-content">
+            <button class="modal-close gallery-modal-close" id="gallery-modal-close" aria-label="Fermer">&times;</button>
+            <button class="gallery-modal-arrow gallery-modal-arrow--prev" id="gallery-modal-prev" aria-label="Photo précédente">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <img src="" alt="" id="gallery-modal-img">
+            <button class="gallery-modal-arrow gallery-modal-arrow--next" id="gallery-modal-next" aria-label="Photo suivante">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
         </div>
     </div>
 
@@ -322,7 +341,79 @@
                 </div>
 
                 <div class="description-image reveal-right">
-                    <img src="assets/images/photo 3 adrien.webp" alt="Adrien en tournage de mariage" class="about-photo" style="border-radius: 8px;">
+                    <div class="vision-marquee">
+                        <div class="vision-marquee-track">
+                            <div class="vision-marquee-set">
+                                <button type="button" class="vision-gallery-item is-portrait">
+                                    <img src="assets/images/photo 3 adrien.webp" alt="Adrien en tournage de mariage" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item">
+                                    <img src="assets/images/mariage-galerie-1.webp" alt="Photo de mariage ALH Productions 1" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item">
+                                    <img src="assets/images/mariage-galerie-2.webp" alt="Photo de mariage ALH Productions 2" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait">
+                                    <img src="assets/images/mariage-galerie-3.webp" alt="Photo de mariage ALH Productions 3" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait">
+                                    <img src="assets/images/mariage-galerie-4.webp" alt="Photo de mariage ALH Productions 4" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait">
+                                    <img src="assets/images/mariage-galerie-5.webp" alt="Photo de mariage ALH Productions 5" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait">
+                                    <img src="assets/images/mariage-galerie-6.webp" alt="Photo de mariage ALH Productions 6" loading="lazy">
+                                </button>
+                            </div>
+                            <div class="vision-marquee-set" aria-hidden="true">
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/photo 3 adrien.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-1.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-2.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-3.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-4.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-5.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-6.webp" alt="" loading="lazy">
+                                </button>
+                            </div>
+                            <div class="vision-marquee-set" aria-hidden="true">
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/photo 3 adrien.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-1.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-2.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-3.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-4.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-5.webp" alt="" loading="lazy">
+                                </button>
+                                <button type="button" class="vision-gallery-item is-portrait" tabindex="-1">
+                                    <img src="assets/images/mariage-galerie-6.webp" alt="" loading="lazy">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -777,6 +868,6 @@
     </footer>
 
     <!-- JavaScript -->
-    <script src="js/script.js?v=33"></script>
+    <script src="js/script.js?v=39"></script>
 </body>
 </html>
