@@ -66,7 +66,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/styles.css?v=27">
+    <link rel="stylesheet" href="css/styles.css?v=32">
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="assets/images/logo.png">
@@ -202,6 +202,25 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL TÉMOIGNAGE ==================== -->
+    <div class="testimonial-modal" id="testimonial-modal">
+        <div class="testimonial-modal-overlay"></div>
+        <div class="testimonial-modal-content">
+            <button class="testimonial-modal-close" id="testimonial-modal-close" aria-label="Fermer">&times;</button>
+            <span class="testimonial-modal-quote-icon" aria-hidden="true">
+                <svg width="40" height="30" viewBox="0 0 28 22" fill="none"><path d="M0 22V13.2C0 8.8 1.1 5.4 3.4 3 5.7 0.6 8.7 -0.3 12.4 0.3L11.3 4.9C9.2 4.6 7.5 5 6.3 6.1 5.1 7.2 4.4 8.8 4.3 10.9H10.4V22H0ZM15.6 22V13.2C15.6 8.8 16.7 5.4 19 3 21.3 0.6 24.3 -0.3 28 0.3L26.9 4.9C24.8 4.6 23.1 5 21.9 6.1 20.7 7.2 20 8.8 19.9 10.9H26V22H15.6Z" fill="currentColor"/></svg>
+            </span>
+            <p class="testimonial-modal-text" id="testimonial-modal-text"></p>
+            <div class="testimonial-modal-author">
+                <div class="author-avatar" id="testimonial-modal-avatar"><span></span></div>
+                <div class="author-info">
+                    <strong id="testimonial-modal-name"></strong>
+                    <span id="testimonial-modal-meta"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== HERO SECTION ==================== -->
     <section class="hero">
         <div class="hero-video-container">
@@ -261,20 +280,6 @@
                         Fin 2023, ma philosophie change. Je deviens vidéaste parce que j'aime le contact avec l'humain et je préfère monter les rushs que capture mon propre boitier !
                         Aujourd'hui, je crée des vidéos de A à Z dans lesquelles je retranscris le plus authentiquement votre journée, vos projets et vos désirs...
                     </p>
-                    <div class="about-stats">
-                        <div class="stat">
-                            <span class="stat-number" data-count="150">0</span>
-                            <span class="stat-label">Projets réalisés</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-number" data-count="5">0</span>
-                            <span class="stat-label">Années d'expérience</span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-number" data-count="30">0</span>
-                            <span class="stat-label">Clients satisfaits</span>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -372,13 +377,64 @@
                 <div class="testimonials-grid" id="testimonials-grid">
                     <!-- Témoignage 1 -->
                     <div class="testimonial-card">
-                        <div class="testimonial-accent"></div>
                         <div class="testimonial-body">
+                            <span class="testimonial-quote-icon" aria-hidden="true">
+                                <svg width="30" height="22" viewBox="0 0 28 22" fill="none"><path d="M0 22V13.2C0 8.8 1.1 5.4 3.4 3 5.7 0.6 8.7 -0.3 12.4 0.3L11.3 4.9C9.2 4.6 7.5 5 6.3 6.1 5.1 7.2 4.4 8.8 4.3 10.9H10.4V22H0ZM15.6 22V13.2C15.6 8.8 16.7 5.4 19 3 21.3 0.6 24.3 -0.3 28 0.3L26.9 4.9C24.8 4.6 23.1 5 21.9 6.1 20.7 7.2 20 8.8 19.9 10.9H26V22H15.6Z" fill="currentColor"/></svg>
+                            </span>
+                            <div class="testimonial-content">
+                                <p class="testimonial-text is-long">
+                                    Adrien t'as été incroyable, vraiment merci beaucoup, tu as été le prestataire indispensable, et j'ai été ravi de t'avoir rencontré au mariage de Vincent et Jeanne , on te recommandera , et nos proches vont parler de toi c'est sûr 👌😘
+                                    Tu travailles vraiment vraiment bien , c'est LE vidéaste que je cherchais et t'as été au-delà de mes attentes, continue comme ça 🥰
+                                </p>
+                                <button class="testimonial-toggle" aria-haspopup="dialog">Lire la suite</button>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar"><span>M</span></div>
+                                <div class="author-info">
+                                    <strong>Maxime</strong>
+                                    <span>Marié en Août 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Témoignage 2 -->
+                    <div class="testimonial-card">
+                        <div class="testimonial-body">
+                            <span class="testimonial-quote-icon" aria-hidden="true">
+                                <svg width="30" height="22" viewBox="0 0 28 22" fill="none"><path d="M0 22V13.2C0 8.8 1.1 5.4 3.4 3 5.7 0.6 8.7 -0.3 12.4 0.3L11.3 4.9C9.2 4.6 7.5 5 6.3 6.1 5.1 7.2 4.4 8.8 4.3 10.9H10.4V22H0ZM15.6 22V13.2C15.6 8.8 16.7 5.4 19 3 21.3 0.6 24.3 -0.3 28 0.3L26.9 4.9C24.8 4.6 23.1 5 21.9 6.1 20.7 7.2 20 8.8 19.9 10.9H26V22H15.6Z" fill="currentColor"/></svg>
+                            </span>
+                            <div class="testimonial-content">
+                                <p class="testimonial-text is-long">
+                                    Adrien, nous venons de visionner (deux fois de suite) la vidéo ! Et juste WAHOU 😍 elle est incroyable ! Tu as su capter chaque moment sans qu'on ne remarque ta présence à chaque fois. Nous étions agréablement surpris de revivre des moments en ce disant « mais on n'a même pas vu qu'Adrien était là » 😂. J'ai pleuré du début à la fin tellement c'était beau ! Le montage est incroyable, tu as repris chaque musique clé de notre mariage et ça rend la vidéo encore plus belle et émouvante !
+                                    Merci à Jeanne et Vincent de s'être marié avant nous et de nous avoir permis de te découvrir 😍 nous te recommanderons mille fois les yeux fermés tellement nous sommes heureux que ces moments soient gravés à jamais à travers ton film, ton regard, ta bienveillance et ton professionnalisme. Nous sommes heureux d'avoir croisé ta route. Les mots ne seront jamais assez fort pour t'exprimer notre reconnaissance 😍🙏
+                                    Merci merci pour tout, ton investissement le jour J, ta gentillesse, ta discrétion ta bienveillance. Merci pour ton professionnalisme et d'avoir su rendre le plus beau jour de notre vie éternel. Nous avons eu tellement de retour positif de tous nos proches par rapport à toi 🥰. Nous avons hâte de leur faire découvrir ton sublime travail.
+                                    Continues ce que tu fais tu es formidable 🥰 on t'embrasse
+                                    Sandra et Maxime
+                                </p>
+                                <button class="testimonial-toggle" aria-haspopup="dialog">Lire la suite</button>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar"><span>S</span></div>
+                                <div class="author-info">
+                                    <strong>Sandra</strong>
+                                    <span>Mariée en Août 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Témoignage 3 -->
+                    <div class="testimonial-card">
+                        <div class="testimonial-body">
+                            <span class="testimonial-quote-icon" aria-hidden="true">
+                                <svg width="30" height="22" viewBox="0 0 28 22" fill="none"><path d="M0 22V13.2C0 8.8 1.1 5.4 3.4 3 5.7 0.6 8.7 -0.3 12.4 0.3L11.3 4.9C9.2 4.6 7.5 5 6.3 6.1 5.1 7.2 4.4 8.8 4.3 10.9H10.4V22H0ZM15.6 22V13.2C15.6 8.8 16.7 5.4 19 3 21.3 0.6 24.3 -0.3 28 0.3L26.9 4.9C24.8 4.6 23.1 5 21.9 6.1 20.7 7.2 20 8.8 19.9 10.9H26V22H15.6Z" fill="currentColor"/></svg>
+                            </span>
                             <div class="testimonial-content">
                                 <p class="testimonial-text is-long">
                                     Adrien a su rendre notre jour encore plus spécial grâce à son film qui a su résumer l'ambiance et l'émotion qui se faisait ressentir, merci infiniment nous ne pouvions pas rêver mieux, chaque moment important dans la journée à été retranscrit dans ce sublime film. Nous nous demandions si cela était nécessaire et aujourd'hui nous ne regrettons pas un seul instant d'avoir fait appel à toi car désormais nous pourrons nous remémorer cette journée indéfiniment. Merci pour ton implication, ta gentillesse, discrétion, et professionnalisme, nous étions tellement à l'aise avec toi que nous n'avons même plus fait attention à la caméra. Nous te souhaitons une belle saison des mariages, à bientôt très cher Adrien !
                                 </p>
-                                <button class="testimonial-toggle" aria-expanded="false">Lire la suite</button>
+                                <button class="testimonial-toggle" aria-haspopup="dialog">Lire la suite</button>
                             </div>
                             <div class="testimonial-author">
                                 <div class="author-avatar"><span>M&G</span></div>
@@ -390,15 +446,17 @@
                         </div>
                     </div>
 
-                    <!-- Témoignage 2 -->
+                    <!-- Témoignage 4 -->
                     <div class="testimonial-card">
-                        <div class="testimonial-accent"></div>
                         <div class="testimonial-body">
+                            <span class="testimonial-quote-icon" aria-hidden="true">
+                                <svg width="30" height="22" viewBox="0 0 28 22" fill="none"><path d="M0 22V13.2C0 8.8 1.1 5.4 3.4 3 5.7 0.6 8.7 -0.3 12.4 0.3L11.3 4.9C9.2 4.6 7.5 5 6.3 6.1 5.1 7.2 4.4 8.8 4.3 10.9H10.4V22H0ZM15.6 22V13.2C15.6 8.8 16.7 5.4 19 3 21.3 0.6 24.3 -0.3 28 0.3L26.9 4.9C24.8 4.6 23.1 5 21.9 6.1 20.7 7.2 20 8.8 19.9 10.9H26V22H15.6Z" fill="currentColor"/></svg>
+                            </span>
                             <div class="testimonial-content">
                                 <p class="testimonial-text is-long">
                                     Lors de vos événements n'hésitez pas à faire appel à Adrien. Il arrive à capter tous les moments essentiels qu'il retranscrit avec toutes les émotions du plus beau jour de notre vie. Une vidéo inoubliable à notre image. Nous recommandons vivement, mille mercis ! Pour cette journée malgré le stress il a su se faire discret, a beaucoup d'humour, nous nous sentons plus à l'aise et le stress s'estompe au fur et à mesure. Il est très professionnel. Une belle surprise : le son a été intégré dans la vidéo, Adrien a interrogé quelques invités sans que nous sachions et le rendu est juste fantastique, une dimension plus vivante et émotive. Faites confiance à Adrien, il fera de votre jour un jour merveilleux !
                                 </p>
-                                <button class="testimonial-toggle" aria-expanded="false">Lire la suite</button>
+                                <button class="testimonial-toggle" aria-haspopup="dialog">Lire la suite</button>
                             </div>
                             <div class="testimonial-author">
                                 <div class="author-avatar"><span>M&H</span></div>
@@ -410,10 +468,12 @@
                         </div>
                     </div>
 
-                    <!-- Témoignage 3 -->
+                    <!-- Témoignage 5 -->
                     <div class="testimonial-card">
-                        <div class="testimonial-accent"></div>
                         <div class="testimonial-body">
+                            <span class="testimonial-quote-icon" aria-hidden="true">
+                                <svg width="30" height="22" viewBox="0 0 28 22" fill="none"><path d="M0 22V13.2C0 8.8 1.1 5.4 3.4 3 5.7 0.6 8.7 -0.3 12.4 0.3L11.3 4.9C9.2 4.6 7.5 5 6.3 6.1 5.1 7.2 4.4 8.8 4.3 10.9H10.4V22H0ZM15.6 22V13.2C15.6 8.8 16.7 5.4 19 3 21.3 0.6 24.3 -0.3 28 0.3L26.9 4.9C24.8 4.6 23.1 5 21.9 6.1 20.7 7.2 20 8.8 19.9 10.9H26V22H15.6Z" fill="currentColor"/></svg>
+                            </span>
                             <div class="testimonial-content">
                                 <p class="testimonial-text">
                                     La vidéo a eu un beau succès. Nous sommes vraiment satisfait de votre travail, beaucoup de personnes ont trouvé que la vidéo était vraiment bien faite.
@@ -430,10 +490,12 @@
                         </div>
                     </div>
 
-                    <!-- Témoignage 4 -->
+                    <!-- Témoignage 6 -->
                     <div class="testimonial-card">
-                        <div class="testimonial-accent"></div>
                         <div class="testimonial-body">
+                            <span class="testimonial-quote-icon" aria-hidden="true">
+                                <svg width="30" height="22" viewBox="0 0 28 22" fill="none"><path d="M0 22V13.2C0 8.8 1.1 5.4 3.4 3 5.7 0.6 8.7 -0.3 12.4 0.3L11.3 4.9C9.2 4.6 7.5 5 6.3 6.1 5.1 7.2 4.4 8.8 4.3 10.9H10.4V22H0ZM15.6 22V13.2C15.6 8.8 16.7 5.4 19 3 21.3 0.6 24.3 -0.3 28 0.3L26.9 4.9C24.8 4.6 23.1 5 21.9 6.1 20.7 7.2 20 8.8 19.9 10.9H26V22H15.6Z" fill="currentColor"/></svg>
+                            </span>
                             <div class="testimonial-content">
                                 <p class="testimonial-text">
                                     Si vous cherchez un monteur expérimenté, à l'écoute, méticuleux et qui rend le travail dans les temps, ne cherchez plus, c'est l'homme de la situation !
@@ -444,6 +506,56 @@
                                 <div class="author-info">
                                     <strong>Morgan Aldo</strong>
                                     <span>Docteur</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Témoignage 7 -->
+                    <div class="testimonial-card">
+                        <div class="testimonial-body">
+                            <span class="testimonial-quote-icon" aria-hidden="true">
+                                <svg width="30" height="22" viewBox="0 0 28 22" fill="none"><path d="M0 22V13.2C0 8.8 1.1 5.4 3.4 3 5.7 0.6 8.7 -0.3 12.4 0.3L11.3 4.9C9.2 4.6 7.5 5 6.3 6.1 5.1 7.2 4.4 8.8 4.3 10.9H10.4V22H0ZM15.6 22V13.2C15.6 8.8 16.7 5.4 19 3 21.3 0.6 24.3 -0.3 28 0.3L26.9 4.9C24.8 4.6 23.1 5 21.9 6.1 20.7 7.2 20 8.8 19.9 10.9H26V22H15.6Z" fill="currentColor"/></svg>
+                            </span>
+                            <div class="testimonial-content">
+                                <p class="testimonial-text is-long">
+                                    Wouaaaah ! Merci beaucoup 🥰❤️
+                                    Bonjour Adrien, On vient justement de le regarder et… c'est top ! 😍 C'est vraiment très beau et émouvant, on a adoré 🥹❤️ Ça nous replonge directement dans cette magnifique journée ! Et encore, un grand merci à toi pour ton travail. On a vraiment apprécié ton professionnalisme, ta ponctualité et ton sérieux du début à la fin. C'est tellement agréable d'avoir quelqu'un de confiance le jour J. Tu as su capturer de très beaux moments et on a déjà hâte de découvrir le film complet. Encore merci pour tout et très belle journée à toi 🤩
+                                </p>
+                                <button class="testimonial-toggle" aria-haspopup="dialog">Lire la suite</button>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar"><span>S</span></div>
+                                <div class="author-info">
+                                    <strong>Sofia</strong>
+                                    <span>Mariée en 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Témoignage 8 -->
+                    <div class="testimonial-card">
+                        <div class="testimonial-body">
+                            <span class="testimonial-quote-icon" aria-hidden="true">
+                                <svg width="30" height="22" viewBox="0 0 28 22" fill="none"><path d="M0 22V13.2C0 8.8 1.1 5.4 3.4 3 5.7 0.6 8.7 -0.3 12.4 0.3L11.3 4.9C9.2 4.6 7.5 5 6.3 6.1 5.1 7.2 4.4 8.8 4.3 10.9H10.4V22H0ZM15.6 22V13.2C15.6 8.8 16.7 5.4 19 3 21.3 0.6 24.3 -0.3 28 0.3L26.9 4.9C24.8 4.6 23.1 5 21.9 6.1 20.7 7.2 20 8.8 19.9 10.9H26V22H15.6Z" fill="currentColor"/></svg>
+                            </span>
+                            <div class="testimonial-content">
+                                <p class="testimonial-text is-long">
+                                    Coucouuu, le film est incroyable !! On est tellement heureux de t'avoir fait confiance car le résultat est là ❤️
+                                    Ça nous a fait remémorer notre journée, on a fait que de pleurer du début jusqu'à la fin..
+                                    Un énorme merci, on a pas les mots 😢
+                                    T'es en or, continue dans tes projets !
+                                    On veux se remarier et refaire cette journée de folie avec toi ❤️
+                                    Un énorme merci et on t'aime fort !!!❤️❤️❤️
+                                </p>
+                                <button class="testimonial-toggle" aria-haspopup="dialog">Lire la suite</button>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar"><span>A</span></div>
+                                <div class="author-info">
+                                    <strong>Axelle</strong>
+                                    <span>Mariage · Septembre 2026</span>
                                 </div>
                             </div>
                         </div>

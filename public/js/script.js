@@ -224,209 +224,330 @@ document.addEventListener('DOMContentLoaded', function() {
         tPrev.addEventListener('click', function() { goToTestimonialPage(tCurrentPage - 1); });
         tNext.addEventListener('click', function() { goToTestimonialPage(tCurrentPage + 1); });
 
+        // Verrouille la hauteur de la grille sur la page la plus haute pour qu'elle
+        // ne bouge jamais en changeant de page
+        function lockTestimonialsHeight() {
+            tGrid.style.minHeight = '';
+            var maxH = 0;
+            for (var p = 0; p < tTotalPages; p++) {
+                tCards.forEach(function(card, i) {
+                    var s = p * CARDS_PER_PAGE;
+                    card.classList.toggle('testimonial-visible', i >= s && i < s + CARDS_PER_PAGE);
+                });
+                if (tGrid.offsetHeight > maxH) maxH = tGrid.offsetHeight;
+            }
+            showTestimonialPage(tCurrentPage, false);
+            tGrid.style.minHeight = maxH + 'px';
+        }
+
         // Initial display (no animation)
         showTestimonialPage(0, false);
+        lockTestimonialsHeight();
 
-        // Fix grid height to the tallest page to prevent layout jumps
-        var maxGridH = 0;
-        for (var p = 0; p < tTotalPages; p++) {
-            tCards.forEach(function(card, i) {
-                var s = p * CARDS_PER_PAGE;
-                if (i >= s && i < s + CARDS_PER_PAGE) {
-                    card.classList.add('testimonial-visible');
-                } else {
-                    card.classList.remove('testimonial-visible');
-                }
-            });
-            var h = tGrid.offsetHeight;
-            if (h > maxGridH) maxGridH = h;
-        }
-        showTestimonialPage(0, false);
-        tGrid.style.minHeight = maxGridH + 'px';
-
-        // Recalculate on resize
-        var resizeTimer;
+        var tResizeTimer;
         window.addEventListener('resize', function() {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(function() {
-                tGrid.style.minHeight = '';
-                var newMax = 0;
-                for (var p = 0; p < tTotalPages; p++) {
-                    tCards.forEach(function(card, i) {
-                        var s = p * CARDS_PER_PAGE;
-                        if (i >= s && i < s + CARDS_PER_PAGE) {
-                            card.classList.add('testimonial-visible');
-                        } else {
-                            card.classList.remove('testimonial-visible');
-                        }
-                    });
-                    var h = tGrid.offsetHeight;
-                    if (h > newMax) newMax = h;
-                }
-                showTestimonialPage(tCurrentPage, false);
-                tGrid.style.minHeight = newMax + 'px';
-            }, 200);
+            clearTimeout(tResizeTimer);
+            tResizeTimer = setTimeout(lockTestimonialsHeight, 200);
         });
     }
 
-    // ==================== TÉMOIGNAGES - LIRE LA SUITE (mobile) ====================
-    const testimonialToggles = document.querySelectorAll('.testimonial-toggle');
+    // ==================== TÉMOIGNAGES - LIRE LA SUITE (modal) ====================
+    const testimonialModal = document.getElementById('testimonial-modal');
 
-    testimonialToggles.forEach(function(btn) {
-        btn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const text = this.parentElement.querySelector('.testimonial-text');
-            const isExpanded = text.classList.contains('expanded');
+    if (testimonialModal) {
+        const tModalOverlay = testimonialModal.querySelector('.testimonial-modal-overlay');
+        const tModalClose = document.getElementById('testimonial-modal-close');
+        const tModalText = document.getElementById('testimonial-modal-text');
+        const tModalAvatar = document.getElementById('testimonial-modal-avatar').querySelector('span');
+        const tModalName = document.getElementById('testimonial-modal-name');
+        const tModalMeta = document.getElementById('testimonial-modal-meta');
 
-            text.classList.toggle('expanded');
-            this.textContent = isExpanded ? 'Lire la suite' : 'Réduire';
-            this.setAttribute('aria-expanded', String(!isExpanded));
-        });
-    });
+        function openTestimonialModal(card) {
+            const text = card.querySelector('.testimonial-text');
+            const avatar = card.querySelector('.author-avatar span');
+            const name = card.querySelector('.author-info strong');
+            const meta = card.querySelector('.author-info span');
 
-    // ==================== TÉMOIGNAGES - HOVER FOCUS (desktop) ====================
-    if (tGrid && window.matchMedia('(hover: hover)').matches) {
-        var testimonialOverlay = document.createElement('div');
-        testimonialOverlay.className = 'testimonial-overlay';
-        document.body.appendChild(testimonialOverlay);
+            tModalText.textContent = text ? text.textContent.trim() : '';
+            tModalAvatar.textContent = avatar ? avatar.textContent : '';
+            tModalName.textContent = name ? name.textContent : '';
+            tModalMeta.textContent = meta ? meta.textContent : '';
 
-        var focusedClone = null;
-        var focusedOriginal = null;
-        var isAnimatingFocus = false;
-
-        // Click to open
-        tGrid.addEventListener('click', function(e) {
-            var card = e.target.closest('.testimonial-card');
-            if (!card || focusedClone || isAnimatingFocus) return;
-            openTestimonialFocus(card);
-        });
-
-        function resetFocusState() {
-            if (focusedClone && focusedClone.parentNode) focusedClone.remove();
-            if (focusedOriginal) {
-                focusedOriginal.style.opacity = '';
-                focusedOriginal.style.transition = '';
-            }
-            document.body.style.overflow = '';
-            document.body.style.paddingRight = '';
-            testimonialOverlay.classList.remove('active');
-            testimonialOverlay.removeEventListener('click', closeTestimonialFocus);
-            document.removeEventListener('keydown', escTestimonialFocus);
-            focusedClone = null;
-            focusedOriginal = null;
-            isAnimatingFocus = false;
-        }
-
-        function openTestimonialFocus(card) {
-            if (focusedClone || isAnimatingFocus) return;
-            if (!card.classList.contains('testimonial-visible')) return;
-            isAnimatingFocus = true;
-
-            var rect = card.getBoundingClientRect();
-            var vpW = window.innerWidth;
-            var vpH = window.innerHeight;
-
-            var clone = card.cloneNode(true);
-            clone.className = 'testimonial-card-focus';
-            clone.style.left = rect.left + 'px';
-            clone.style.top = rect.top + 'px';
-            clone.style.width = rect.width + 'px';
-
-            document.body.appendChild(clone);
-
-            var expandedH = Math.min(clone.scrollHeight, vpH * 0.8);
-
-            clone.style.maxHeight = rect.height + 'px';
-            clone.style.overflowY = 'hidden';
-            clone.style.transform = 'translate(0, 0)';
-            clone.offsetHeight;
-
-            focusedClone = clone;
-            focusedOriginal = card;
-
-            card.style.opacity = '0';
-            card.style.transition = 'opacity 0.2s ease';
-
-            var scrollbarW = window.innerWidth - document.documentElement.clientWidth;
-            document.body.style.paddingRight = scrollbarW + 'px';
+            testimonialModal.classList.add('active');
             document.body.style.overflow = 'hidden';
+        }
 
-            testimonialOverlay.classList.add('active');
+        function closeTestimonialModal() {
+            testimonialModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
 
-            var dx = (vpW / 2) - (rect.left + rect.width / 2);
-            var dy = (vpH / 2) - rect.top - (expandedH / 2);
-            if (rect.top + dy < 20) dy = 20 - rect.top;
-            if (rect.top + dy + expandedH > vpH - 20) dy = vpH - 20 - rect.top - expandedH;
+        document.querySelectorAll('.testimonial-toggle').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                openTestimonialModal(this.closest('.testimonial-card'));
+            });
+        });
 
-            requestAnimationFrame(function() {
+        tModalOverlay.addEventListener('click', closeTestimonialModal);
+        tModalClose.addEventListener('click', closeTestimonialModal);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && testimonialModal.classList.contains('active')) {
+                closeTestimonialModal();
+            }
+        });
+    }
+
+    // ==================== AVIS - ROUE DE TÉMOIGNAGES (page Mariages) ====================
+    const qTrack = document.getElementById('quotes-track');
+    const qPrev = document.getElementById('quotes-prev');
+    const qNext = document.getElementById('quotes-next');
+    const qDotsContainer = document.getElementById('quotes-dots');
+
+    if (qTrack && qPrev && qNext && qDotsContainer) {
+        // Boucle infinie : on clone plusieurs fois le jeu de témoignages avant et après le jeu
+        // réel, pour pouvoir glisser indéfiniment dans les deux sens sans jamais atteindre le
+        // bord du DOM (ce qui bloquait le glissement) ni recaler la position en plein mouvement
+        // (ce qui créait un saut brutal visible). Le recalage ne se fait qu'une fois le
+        // témoignage immobile et centré, moment où le clone est visuellement identique au réel.
+        const realSlides = Array.prototype.slice.call(qTrack.querySelectorAll('.quote-slide'));
+        const N = realSlides.length;
+        const CLONE_LAYERS = 3;
+        const REAL_START = N * CLONE_LAYERS;
+
+        // Index, dans le jeu réel, du témoignage qui doit être au centre au chargement
+        const INITIAL_REAL_INDEX = 2; // Axelle
+
+        function cloneRealSet() {
+            return realSlides.map(function(s) {
+                var c = s.cloneNode(true);
+                c.classList.add('quote-slide--clone');
+                c.setAttribute('aria-hidden', 'true');
+                return c;
+            });
+        }
+
+        for (var layer = 0; layer < CLONE_LAYERS; layer++) {
+            var headFrag = document.createDocumentFragment();
+            cloneRealSet().forEach(function(c) { headFrag.appendChild(c); });
+            qTrack.insertBefore(headFrag, qTrack.firstChild);
+
+            var tailFrag = document.createDocumentFragment();
+            cloneRealSet().forEach(function(c) { tailFrag.appendChild(c); });
+            qTrack.appendChild(tailFrag);
+        }
+
+        const qSlides = Array.prototype.slice.call(qTrack.querySelectorAll('.quote-slide'));
+
+        // Points de pagination (un seul jeu de points, basé sur les témoignages réels)
+        realSlides.forEach(function(slide, i) {
+            var dot = document.createElement('button');
+            dot.className = 'quotes-dot' + (i === INITIAL_REAL_INDEX ? ' active' : '');
+            dot.setAttribute('aria-label', 'Témoignage ' + (i + 1));
+            dot.addEventListener('click', function() { normalizeLoopPosition(); goToQuote(REAL_START + i); });
+            qDotsContainer.appendChild(dot);
+        });
+        var qDots = qDotsContainer.querySelectorAll('.quotes-dot');
+
+        var qAnimId = null;
+
+        function realIndexOf(extIndex) {
+            return ((extIndex % N) + N) % N;
+        }
+
+        function closestQuoteIndex() {
+            var trackCenter = qTrack.scrollLeft + qTrack.clientWidth / 2;
+            var closest = 0;
+            var closestDist = Infinity;
+            qSlides.forEach(function(slide, i) {
+                var dist = Math.abs((slide.offsetLeft + slide.offsetWidth / 2) - trackCenter);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closest = i;
+                }
+            });
+            return closest;
+        }
+
+        function updateActiveQuote() {
+            var real = realIndexOf(closestQuoteIndex());
+            qDots.forEach(function(dot, i) {
+                dot.classList.toggle('active', i === real);
+            });
+        }
+
+        // Effet d'aimant : plus une carte est proche du centre, plus elle grandit et s'éclaircit
+        function updateMagnet() {
+            var trackRect = qTrack.getBoundingClientRect();
+            var centerX = trackRect.left + trackRect.width / 2;
+            qSlides.forEach(function(slide) {
+                var r = slide.getBoundingClientRect();
+                var slideCenter = r.left + r.width / 2;
+                var dist = Math.abs(slideCenter - centerX);
+                var ratio = Math.max(0, 1 - dist / (trackRect.width / 2 + r.width / 2));
+                var scale = 0.88 + ratio * 0.12;
+                var opacity = 0.45 + ratio * 0.55;
+                slide.style.transform = 'scale(' + scale.toFixed(3) + ')';
+                slide.style.opacity = opacity.toFixed(3);
+            });
+        }
+
+        function easeOutQuint(t) {
+            return 1 - Math.pow(1 - t, 5);
+        }
+
+        // Si le témoignage centré n'est plus dans le jeu réel (au milieu), on se replace
+        // instantanément (sans transition, donc invisible, car le clone est identique au vrai
+        // témoignage une fois immobile) sur la position EXACTE (mesurée, pas estimée) du
+        // témoignage réel équivalent, pour pouvoir continuer à glisser indéfiniment dans les
+        // deux sens. On ne fait JAMAIS ça pendant un mouvement (glissement ou inertie) : ce
+        // serait un saut brutal visible en plein milieu de l'écran. On ne calcule jamais le
+        // décalage via une largeur de bloc estimée (N * clientWidth) : un léger écart
+        // d'arrondi entre clones suffit à retomber entre deux témoignages plutôt que pile
+        // sur le bon. On utilise donc toujours la position mesurée réelle de la carte cible.
+        function normalizeLoopPosition() {
+            var closest = closestQuoteIndex();
+            if (closest < REAL_START || closest >= REAL_START + N) {
+                var canonical = qSlides[REAL_START + realIndexOf(closest)];
+                // On coupe la transition CSS pendant ce saut : sinon, comme il est fait après
+                // le remise à zéro de la classe "dragging", l'effet d'aimant (scale/opacity)
+                // se met à rejouer son animation sur les nouvelles cartes visibles, ce qui
+                // donne cette impression de "refresh" au moment du passage Justine/Manon.
+                qTrack.classList.add('jumping');
+                qTrack.scrollLeft = canonical.offsetLeft + canonical.offsetWidth / 2 - qTrack.clientWidth / 2;
+                updateMagnet();
+                void qTrack.offsetHeight; // force le navigateur à appliquer le saut avant de réactiver la transition
                 requestAnimationFrame(function() {
-                    clone.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
-                    clone.style.maxHeight = expandedH + 'px';
-                    clone.style.overflowY = 'auto';
+                    qTrack.classList.remove('jumping');
                 });
-            });
-
-            // Safety timeout if transitionend never fires
-            var arrivalSafety = setTimeout(function() {
-                isAnimatingFocus = false;
-            }, 800);
-
-            clone.addEventListener('transitionend', function onArrived(e) {
-                if (e.propertyName !== 'transform') return;
-                clone.removeEventListener('transitionend', onArrived);
-                clearTimeout(arrivalSafety);
-                isAnimatingFocus = false;
-            });
-
-            clone.addEventListener('click', closeTestimonialFocus);
-            testimonialOverlay.addEventListener('click', closeTestimonialFocus);
-            document.addEventListener('keydown', escTestimonialFocus);
+            } else {
+                updateMagnet();
+            }
+            updateActiveQuote();
         }
 
-        function closeTestimonialFocus() {
-            if (!focusedClone || isAnimatingFocus) return;
-            isAnimatingFocus = true;
+        // Anime nous-mêmes le scroll vers une position cible : on garde ainsi un
+        // contrôle total sur la fluidité, au lieu de dépendre du scroll natif du navigateur
+        function animateScrollTo(target, duration) {
+            cancelAnimationFrame(qAnimId);
+            var start = qTrack.scrollLeft;
+            var change = target - start;
+            if (Math.abs(change) < 0.5) {
+                normalizeLoopPosition();
+                return;
+            }
+            var startTime = null;
 
-            var clone = focusedClone;
-            var card = focusedOriginal;
-            var rect = card.getBoundingClientRect();
-
-            clone.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), '
-                + 'max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1), '
-                + 'opacity 0.5s ease';
-
-            clone.style.left = rect.left + 'px';
-            clone.style.top = rect.top + 'px';
-            clone.style.transform = 'translate(0, 0)';
-            clone.style.maxHeight = rect.height + 'px';
-            clone.style.overflowY = 'hidden';
-            clone.style.opacity = '0';
-
-            card.style.transition = 'opacity 0.5s ease 0.15s';
-            card.style.opacity = '1';
-
-            testimonialOverlay.classList.remove('active');
-
-            // Safety timeout if transitionend never fires
-            var closeSafety = setTimeout(function() {
-                resetFocusState();
-            }, 900);
-
-            clone.addEventListener('transitionend', function onEnd(e) {
-                if (e.propertyName !== 'transform') return;
-                clone.removeEventListener('transitionend', onEnd);
-                clearTimeout(closeSafety);
-                resetFocusState();
-            });
-
-            clone.removeEventListener('click', closeTestimonialFocus);
-            testimonialOverlay.removeEventListener('click', closeTestimonialFocus);
-            document.removeEventListener('keydown', escTestimonialFocus);
+            function step(timestamp) {
+                if (startTime === null) startTime = timestamp;
+                var progress = Math.min((timestamp - startTime) / duration, 1);
+                qTrack.scrollLeft = start + change * easeOutQuint(progress);
+                updateMagnet();
+                if (progress < 1) {
+                    qAnimId = requestAnimationFrame(step);
+                } else {
+                    normalizeLoopPosition();
+                }
+            }
+            qAnimId = requestAnimationFrame(step);
         }
 
-        function escTestimonialFocus(e) {
-            if (e.key === 'Escape') closeTestimonialFocus();
+        function goToQuote(index) {
+            var slide = qSlides[index];
+            if (!slide) return;
+            var target = slide.offsetLeft + slide.offsetWidth / 2 - qTrack.clientWidth / 2;
+            animateScrollTo(target, 650);
         }
+
+        qPrev.addEventListener('click', function() { normalizeLoopPosition(); goToQuote(closestQuoteIndex() - 1); });
+        qNext.addEventListener('click', function() { normalizeLoopPosition(); goToQuote(closestQuoteIndex() + 1); });
+
+        // Balayage à la souris (glisser pour faire tourner la roue), avec inertie et aimantation au centre
+        var qIsDown = false, qStartX, qScrollLeftStart, qMoved;
+        var qLastX, qLastT, qVelocity, qInertiaId;
+
+        qTrack.addEventListener('mousedown', function(e) {
+            cancelAnimationFrame(qAnimId);
+            cancelAnimationFrame(qInertiaId);
+            // Un enchaînement rapide de gestes peut annuler une animation avant qu'elle n'ait
+            // eu la chance de se recaler dans le jeu réel : on s'assure donc ici, à chaque
+            // nouveau geste, de repartir d'une position déjà saine.
+            normalizeLoopPosition();
+            qIsDown = true;
+            qMoved = false;
+            qTrack.classList.add('dragging');
+            qStartX = e.pageX;
+            qScrollLeftStart = qTrack.scrollLeft;
+            qLastX = e.pageX;
+            qLastT = performance.now();
+            qVelocity = 0;
+        });
+
+        function endDrag() {
+            if (!qIsDown) return;
+            qIsDown = false;
+
+            // Petite inertie après relâchement (toujours sans transition CSS pour rester fluide),
+            // puis aimantation très progressive sur la carte la plus proche
+            var velocity = qVelocity * 14;
+            function inertia() {
+                if (Math.abs(velocity) < 0.6) {
+                    qTrack.classList.remove('dragging');
+                    goToQuote(closestQuoteIndex());
+                    return;
+                }
+                qTrack.scrollLeft -= velocity;
+                updateMagnet();
+                velocity *= 0.92;
+                qInertiaId = requestAnimationFrame(inertia);
+            }
+            cancelAnimationFrame(qInertiaId);
+            inertia();
+        }
+
+        ['mouseleave', 'mouseup'].forEach(function(evt) {
+            qTrack.addEventListener(evt, endDrag);
+        });
+
+        qTrack.addEventListener('mousemove', function(e) {
+            if (!qIsDown) return;
+            e.preventDefault();
+
+            var now = performance.now();
+            var dt = now - qLastT || 16;
+            qVelocity = (e.pageX - qLastX) / dt;
+            qLastX = e.pageX;
+            qLastT = now;
+
+            var walk = e.pageX - qStartX;
+            if (Math.abs(walk) > 5) qMoved = true;
+            qTrack.scrollLeft = qScrollLeftStart - walk;
+            updateMagnet();
+        });
+
+        // Empêche le clic/toggle de texte accidentel après un glissement
+        qTrack.addEventListener('click', function(e) {
+            if (qMoved) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+
+        // Positionnement initial : le témoignage choisi (Axelle), centré, sans animation
+        var initialSlide = qSlides[REAL_START + INITIAL_REAL_INDEX];
+        qTrack.scrollLeft = initialSlide.offsetLeft + initialSlide.offsetWidth / 2 - qTrack.clientWidth / 2;
+        updateActiveQuote();
+        updateMagnet();
+
+        var qResizeTimer;
+        window.addEventListener('resize', function() {
+            updateMagnet();
+            clearTimeout(qResizeTimer);
+            qResizeTimer = setTimeout(function() {
+                var slide = qSlides[REAL_START + realIndexOf(closestQuoteIndex())];
+                qTrack.scrollLeft = slide.offsetLeft + slide.offsetWidth / 2 - qTrack.clientWidth / 2;
+                updateMagnet();
+            }, 150);
+        });
     }
 
     // ==================== ANIMATIONS AU SCROLL ====================
