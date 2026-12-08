@@ -2531,6 +2531,33 @@ button {
     }
 }
 
+.package-card.package-economic {
+    border-color: #4caf50;
+    position: relative;
+    box-shadow: var(--shadow-md), 0 0 16px rgba(76, 175, 80, 0.25);
+}
+
+.package-card.package-economic:hover {
+    border-color: #4caf50;
+    box-shadow: 0 0 22px rgba(76, 175, 80, 0.4);
+}
+
+.package-card.package-economic::before {
+    content: 'Économique';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #4caf50;
+    color: var(--color-white);
+    padding: 5px 20px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
 .package-name {
     font-family: var(--font-primary);
     font-size: 1.3rem;
