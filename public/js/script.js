@@ -1239,4 +1239,63 @@ document.addEventListener('DOMContentLoaded', function() {
             if (e.key === 'ArrowRight') showGalleryImage(galleryIndex + 1);
         });
     }
+
+    // ==================== GALERIE DÉFILANTE - ORDRE ALÉATOIRE (ALTERNÉ PORTRAIT/PAYSAGE) ====================
+    const autoGalleryTrack = document.querySelector('.auto-gallery-track');
+    if (autoGalleryTrack) {
+        const autoGalleryFirstSet = autoGalleryTrack.querySelector('.auto-gallery-set');
+        const autoGalleryAllItems = Array.prototype.slice.call(autoGalleryFirstSet.querySelectorAll('img')).map(function(img) {
+            return { src: img.getAttribute('src'), alt: img.getAttribute('alt'), orientation: img.getAttribute('data-orientation'), credit: img.getAttribute('data-credit') };
+        });
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = tmp;
+            }
+            return arr;
+        }
+
+        const portraits = shuffle(autoGalleryAllItems.filter(function(item) { return item.orientation === 'portrait'; }));
+        const landscapes = shuffle(autoGalleryAllItems.filter(function(item) { return item.orientation === 'landscape'; }));
+
+        const autoGalleryItems = [];
+        const maxLen = Math.max(portraits.length, landscapes.length);
+        for (let i = 0; i < maxLen; i++) {
+            if (portraits[i]) autoGalleryItems.push(portraits[i]);
+            if (landscapes[i]) autoGalleryItems.push(landscapes[i]);
+        }
+
+        function buildAutoGallerySet(hidden) {
+            const set = document.createElement('div');
+            set.className = 'auto-gallery-set';
+            if (hidden) set.setAttribute('aria-hidden', 'true');
+            autoGalleryItems.forEach(function(item) {
+                const wrap = document.createElement('div');
+                wrap.className = 'auto-gallery-item';
+
+                const img = document.createElement('img');
+                img.src = item.src;
+                img.alt = hidden ? '' : item.alt;
+                img.loading = 'lazy';
+                wrap.appendChild(img);
+
+                if (item.credit) {
+                    const credit = document.createElement('span');
+                    credit.className = 'photo-credit';
+                    credit.textContent = 'Crédit photo : ' + item.credit;
+                    wrap.appendChild(credit);
+                }
+
+                set.appendChild(wrap);
+            });
+            return set;
+        }
+
+        autoGalleryTrack.innerHTML = '';
+        autoGalleryTrack.appendChild(buildAutoGallerySet(false));
+        autoGalleryTrack.appendChild(buildAutoGallerySet(true));
+    }
 });

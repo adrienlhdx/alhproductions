@@ -2028,6 +2028,64 @@ button {
     width: auto;
 }
 
+.auto-gallery-section {
+    padding: 0 0 20px;
+    overflow: hidden;
+}
+
+.auto-gallery {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+
+.auto-gallery-track {
+    display: flex;
+    width: max-content;
+    animation: autoGalleryScroll 62s linear infinite;
+}
+
+.auto-gallery-set {
+    display: flex;
+    gap: 20px;
+    padding-right: 20px;
+}
+
+.auto-gallery-item {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.auto-gallery-item img {
+    height: 390px;
+    width: auto;
+    border-radius: 12px;
+    display: block;
+}
+
+.auto-gallery-item .photo-credit {
+    font-size: 0.75rem;
+    color: var(--color-gray);
+    margin-top: 6px;
+    text-align: center;
+}
+
+@keyframes autoGalleryScroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (max-width: 768px) {
+    .auto-gallery-item img {
+        height: 270px;
+    }
+}
+
 .coming-soon-placeholder {
     background: linear-gradient(135deg, #e8e8e8 0%, #d5d5d5 100%) !important;
     cursor: default;
