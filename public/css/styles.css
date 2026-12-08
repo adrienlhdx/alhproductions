@@ -765,6 +765,18 @@ button {
     gap: 20px;
 }
 
+.vision-gallery-item-wrap {
+    display: flex;
+    flex-direction: column;
+}
+
+.photo-credit {
+    font-size: 0.75rem;
+    color: var(--color-gray);
+    margin-top: 6px;
+    text-align: right;
+}
+
 .vision-gallery-item {
     position: relative;
     display: block;
@@ -2455,7 +2467,7 @@ button {
 .package-card.featured {
     border-color: var(--color-gold);
     position: relative;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-md), 0 0 20px rgba(255, 210, 60, 0.3);
 }
 
 .package-card.featured::before {
