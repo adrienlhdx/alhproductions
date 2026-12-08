@@ -1170,78 +1170,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // ==================== GALERIE PHOTOS (Ma vision) - DÉFILEMENT ====================
-    const visionMarquee = document.querySelector('.vision-marquee');
-    const visionTrack = document.querySelector('.vision-marquee-track');
-
-    if (visionMarquee && visionTrack) {
-        var vmSetHeight = visionTrack.scrollHeight / 3;
-        visionMarquee.scrollTop = vmSetHeight;
-
-        var vmIsDown = false, vmStartY, vmStartScrollTop, vmMoved;
-        var vmSpeed = vmSetHeight / 38000; // px par ms, boucle complète ~38s
-        var vmLastFrameTime = null;
-
-        function vmWrapScroll() {
-            if (visionMarquee.scrollTop >= vmSetHeight * 2) {
-                visionMarquee.scrollTop -= vmSetHeight;
-            } else if (visionMarquee.scrollTop <= 0) {
-                visionMarquee.scrollTop += vmSetHeight;
-            }
-        }
-
-        function vmTick(timestamp) {
-            if (vmLastFrameTime === null) vmLastFrameTime = timestamp;
-            var delta = timestamp - vmLastFrameTime;
-            vmLastFrameTime = timestamp;
-
-            if (!vmIsDown) {
-                visionMarquee.scrollTop += vmSpeed * delta;
-            }
-            vmWrapScroll();
-            requestAnimationFrame(vmTick);
-        }
-        requestAnimationFrame(vmTick);
-
-        visionMarquee.addEventListener('mousedown', function(e) {
-            if (e.button !== 0) return;
-            vmIsDown = true;
-            vmMoved = false;
-            visionMarquee.classList.add('dragging');
-            vmStartY = e.pageY;
-            vmStartScrollTop = visionMarquee.scrollTop;
+    // ==================== GALERIE PHOTOS (Ma vision) - ZOOM VERS LA SOURIS ====================
+    document.querySelectorAll('.vision-gallery-item').forEach(function(item) {
+        var img = item.querySelector('img');
+        item.addEventListener('mousemove', function(e) {
+            var rect = item.getBoundingClientRect();
+            var x = ((e.clientX - rect.left) / rect.width) * 100;
+            var y = ((e.clientY - rect.top) / rect.height) * 100;
+            img.style.transformOrigin = x + '% ' + y + '%';
         });
-
-        window.addEventListener('mousemove', function(e) {
-            if (!vmIsDown) return;
-            e.preventDefault();
-            var walk = e.pageY - vmStartY;
-            if (Math.abs(walk) > 5) vmMoved = true;
-            visionMarquee.scrollTop = vmStartScrollTop - walk;
-            vmWrapScroll();
+        item.addEventListener('mouseleave', function() {
+            img.style.transformOrigin = '50% 50%';
         });
-
-        window.addEventListener('mouseup', function() {
-            if (vmIsDown) {
-                vmIsDown = false;
-                visionMarquee.classList.remove('dragging');
-            }
-        });
-
-        visionMarquee.addEventListener('wheel', function(e) {
-            e.preventDefault();
-        }, { passive: false });
-
-        visionMarquee.addEventListener('click', function(e) {
-            if (vmMoved) { e.preventDefault(); e.stopPropagation(); }
-        }, true);
-
-        window.addEventListener('resize', function() {
-            var ratio = visionMarquee.scrollTop / vmSetHeight;
-            vmSetHeight = visionTrack.scrollHeight / 3;
-            visionMarquee.scrollTop = vmSetHeight * ratio;
-        });
-    }
+    });
 
     // ==================== GALERIE PHOTOS (Ma vision) - LIGHTBOX ====================
     const galleryItems = Array.prototype.slice.call(document.querySelectorAll('.vision-gallery-item'));

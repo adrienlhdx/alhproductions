@@ -759,51 +759,25 @@ button {
     border-radius: 8px;
 }
 
-.vision-marquee {
-    position: relative;
-    height: 620px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    border-radius: 8px;
-    cursor: grab;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
-}
-
-.vision-marquee::-webkit-scrollbar {
-    display: none;
-}
-
-.vision-marquee.dragging {
-    cursor: grabbing;
-}
-
-.vision-marquee-track {
+.vision-gallery-simple {
     display: flex;
     flex-direction: column;
-}
-
-.vision-marquee-set {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding-bottom: 14px;
+    gap: 20px;
 }
 
 .vision-gallery-item {
     position: relative;
     display: block;
     width: 100%;
-    flex: 0 0 auto;
-    height: 220px;
+    height: 320px;
     padding: 0;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
-    background: none;
+    background: var(--color-dark);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    transition: var(--transition-normal);
 }
 
 .vision-gallery-item img {
@@ -811,32 +785,36 @@ button {
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: var(--transition-normal);
+    transition: transform 0.35s ease;
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .vision-gallery-item.is-portrait {
-    height: 340px;
+    height: 380px;
 }
 
 .vision-gallery-item.is-portrait img {
-    object-position: center 25%;
+    object-position: center 10%;
+}
+
+.vision-gallery-item:hover {
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+    transform: translateY(-4px);
 }
 
 .vision-gallery-item:hover img {
-    transform: scale(1.08);
+    transform: scale(1.35);
 }
 
 @media (max-width: 640px) {
-    .vision-marquee {
-        height: 420px;
-    }
-
     .vision-gallery-item {
-        height: 160px;
+        height: 220px;
     }
 
     .vision-gallery-item.is-portrait {
-        height: 240px;
+        height: 280px;
     }
 }
 
