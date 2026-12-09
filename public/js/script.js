@@ -264,6 +264,221 @@ document.addEventListener('DOMContentLoaded', function() {
                 lockTestimonialsHeight();
             }, 200);
         });
+
+        // ==================== BALAYAGE TACTILE (le témoignage suivant/précédent glisse
+        // et apparaît à l'écran pendant le geste, comme les flèches mais au doigt) ====================
+        var gDragging = false, gDirLocked = null, gMoved = false, gAxis = 'x';
+        var gStartX, gStartY, gLastX, gLastY, gLastT, gVelocity, gDx = 0;
+        var gHasNeighbor = false, gDirSign = 0, gTargetPage = -1, gContainerSize = 0;
+        var gCurrentCards = [], gIncomingCards = [];
+        var gScrollLocked = false, gBodyOverflowBefore = '', gHtmlOverflowBefore = '';
+
+        // Verrou "dur" du scroll de la page pendant un balayage vertical : sur Safari iOS,
+        // touch-action:none + preventDefault() sur l'élément ne suffisent pas toujours à
+        // empêcher le scroll de la page de "passer au travers" ; on coupe donc directement
+        // le scroll au niveau html/body le temps du geste, sans jamais toucher scrollTop.
+        function lockPageScroll() {
+            if (gScrollLocked) return;
+            gScrollLocked = true;
+            gBodyOverflowBefore = document.body.style.overflow;
+            gHtmlOverflowBefore = document.documentElement.style.overflow;
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+        }
+
+        function unlockPageScroll() {
+            if (!gScrollLocked) return;
+            gScrollLocked = false;
+            document.body.style.overflow = gBodyOverflowBefore;
+            document.documentElement.style.overflow = gHtmlOverflowBefore;
+        }
+
+        function cardsForPage(page) {
+            var start = page * CARDS_PER_PAGE;
+            var end = start + CARDS_PER_PAGE;
+            var arr = [];
+            tCards.forEach(function(card, i) {
+                if (i >= start && i < end) arr.push(card);
+            });
+            return arr;
+        }
+
+        function setTranslate(card, value) {
+            card.style.transform = (gAxis === 'y' ? 'translateY(' : 'translateX(') + value + 'px)';
+        }
+
+        // dirSign : 1 = on balaye vers la gauche/le haut (page suivante, arrive par l'autre côté)
+        //          -1 = on balaye vers la droite/le bas (page précédente, arrive par l'autre côté)
+        function prepareDrag(dirSign) {
+            var targetPage = tCurrentPage + dirSign;
+            if (targetPage < 0 || targetPage >= tTotalPages) return false;
+
+            gDirSign = dirSign;
+            gTargetPage = targetPage;
+            gContainerSize = gAxis === 'y' ? tGrid.offsetHeight : tGrid.offsetWidth;
+            gCurrentCards = cardsForPage(tCurrentPage);
+            gIncomingCards = cardsForPage(targetPage);
+
+            gCurrentCards.concat(gIncomingCards).forEach(function(card) {
+                card.style.transition = 'none';
+                card.style.position = 'absolute';
+                card.style.top = '0';
+                card.style.left = '0';
+                card.style.width = '100%';
+            });
+
+            gIncomingCards.forEach(function(card) {
+                card.classList.add('testimonial-visible');
+                card.style.opacity = '1';
+                setTranslate(card, gDirSign * gContainerSize);
+            });
+
+            return true;
+        }
+
+        function cleanupDragCards() {
+            gCurrentCards.concat(gIncomingCards).forEach(function(card) {
+                card.style.transition = '';
+                card.style.position = '';
+                card.style.top = '';
+                card.style.left = '';
+                card.style.width = '';
+                card.style.transform = '';
+                card.style.opacity = '';
+            });
+            gCurrentCards = [];
+            gIncomingCards = [];
+            gHasNeighbor = false;
+        }
+
+        tGrid.addEventListener('touchstart', function(e) {
+            if (e.touches.length !== 1 || tIsAnimating) return;
+            gDragging = true;
+            gDirLocked = null;
+            gMoved = false;
+            gHasNeighbor = false;
+            gDx = 0;
+            gStartX = e.touches[0].clientX;
+            gStartY = e.touches[0].clientY;
+            gLastX = gStartX;
+            gLastY = gStartY;
+            gLastT = performance.now();
+            gVelocity = 0;
+        }, { passive: true });
+
+        tGrid.addEventListener('touchmove', function(e) {
+            if (!gDragging) return;
+            var x = e.touches[0].clientX;
+            var y = e.touches[0].clientY;
+            var dx = x - gStartX;
+            var dy = y - gStartY;
+
+            if (gDirLocked === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+                gDirLocked = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+                gAxis = gDirLocked === 'h' ? 'x' : 'y';
+                if (gDirLocked === 'v') lockPageScroll();
+                var primary = gAxis === 'x' ? dx : dy;
+                gHasNeighbor = prepareDrag(primary < 0 ? 1 : -1);
+            }
+
+            gMoved = true;
+            e.preventDefault();
+            var now = performance.now();
+            var dt = now - gLastT || 16;
+            var primaryPos = gAxis === 'x' ? x : y;
+            var primaryLast = gAxis === 'x' ? gLastX : gLastY;
+            gVelocity = (primaryPos - primaryLast) / dt;
+            gLastX = x;
+            gLastY = y;
+            gLastT = now;
+            gDx = gAxis === 'x' ? dx : dy;
+
+            if (gHasNeighbor) {
+                gCurrentCards.forEach(function(card) {
+                    setTranslate(card, gDx);
+                });
+                gIncomingCards.forEach(function(card) {
+                    setTranslate(card, gDx + gDirSign * gContainerSize);
+                });
+            } else {
+                // Pas de voisin dans ce sens (première/dernière page) : léger élastique
+                tGrid.style.transition = 'none';
+                setTranslate(tGrid, gDx * 0.3);
+            }
+        }, { passive: false });
+
+        function endGridDrag() {
+            if (!gDragging) return;
+            gDragging = false;
+            unlockPageScroll();
+
+            if (gDirLocked === null) {
+                return;
+            }
+            gDirLocked = null;
+
+            if (!gHasNeighbor) {
+                tGrid.style.transition = 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
+                setTranslate(tGrid, 0);
+                return;
+            }
+
+            var threshold = Math.max(50, gContainerSize * 0.2);
+            var commit = Math.abs(gDx) > threshold || Math.abs(gVelocity) > 0.5;
+            var duration = 300;
+
+            gCurrentCards.concat(gIncomingCards).forEach(function(card) {
+                card.style.transition = 'transform ' + duration + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+            });
+
+            if (commit) {
+                gCurrentCards.forEach(function(card) {
+                    setTranslate(card, -gDirSign * gContainerSize);
+                });
+                gIncomingCards.forEach(function(card) {
+                    setTranslate(card, 0);
+                });
+            } else {
+                gCurrentCards.forEach(function(card) {
+                    setTranslate(card, 0);
+                });
+                gIncomingCards.forEach(function(card) {
+                    setTranslate(card, gDirSign * gContainerSize);
+                });
+            }
+
+            tIsAnimating = true;
+            var targetPage = gTargetPage;
+            setTimeout(function() {
+                if (commit) tCurrentPage = targetPage;
+                cleanupDragCards();
+                showTestimonialPage(tCurrentPage, false);
+                tIsAnimating = false;
+            }, duration + 20);
+
+            gDx = 0;
+        }
+
+        tGrid.addEventListener('touchend', endGridDrag);
+        tGrid.addEventListener('touchcancel', endGridDrag);
+
+        // Filet de sécurité : certains navigateurs mobiles (Safari iOS en particulier)
+        // laissent parfois remonter le scroll de la page au-dessus de "touch-action: none"
+        // et du preventDefault() posé sur #testimonials-grid. On le bloque donc aussi en
+        // phase de capture sur tout le document pendant qu'un balayage vertical est en cours.
+        document.addEventListener('touchmove', function(e) {
+            if (gDragging && gDirLocked === 'v') {
+                e.preventDefault();
+            }
+        }, { passive: false, capture: true });
+
+        // Empêche le clic/toggle de texte accidentel après un balayage
+        tGrid.addEventListener('click', function(e) {
+            if (gMoved) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
     }
 
     // ==================== TÉMOIGNAGES - LIRE LA SUITE (modal) ====================

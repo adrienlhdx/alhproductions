@@ -3025,6 +3025,9 @@ button {
 
     .testimonials-grid {
         grid-template-columns: 1fr;
+        position: relative;
+        overflow: hidden;
+        touch-action: none;
     }
 
     .testimonial-modal-content {
