@@ -140,22 +140,28 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (tGrid && tPrev && tNext && tDotsContainer) {
         var tCards = tGrid.querySelectorAll('.testimonial-card');
-        var CARDS_PER_PAGE = 2;
+        function getCardsPerPage() { return window.innerWidth <= 768 ? 1 : 2; }
+        var CARDS_PER_PAGE = getCardsPerPage();
         var tCurrentPage = 0;
         var tTotalPages = Math.ceil(tCards.length / CARDS_PER_PAGE);
         var tIsAnimating = false;
+        var tDots;
 
-        // Create dots
-        for (var d = 0; d < tTotalPages; d++) {
-            var dot = document.createElement('button');
-            dot.className = 'testimonials-dot' + (d === 0 ? ' active' : '');
-            dot.setAttribute('aria-label', 'Page ' + (d + 1));
-            (function(pageIndex) {
-                dot.addEventListener('click', function() { goToTestimonialPage(pageIndex); });
-            })(d);
-            tDotsContainer.appendChild(dot);
+        function rebuildDots() {
+            tDotsContainer.innerHTML = '';
+            for (var d = 0; d < tTotalPages; d++) {
+                var dot = document.createElement('button');
+                dot.className = 'testimonials-dot' + (d === tCurrentPage ? ' active' : '');
+                dot.setAttribute('aria-label', 'Page ' + (d + 1));
+                (function(pageIndex) {
+                    dot.addEventListener('click', function() { goToTestimonialPage(pageIndex); });
+                })(d);
+                tDotsContainer.appendChild(dot);
+            }
+            tDots = tDotsContainer.querySelectorAll('.testimonials-dot');
         }
-        var tDots = tDotsContainer.querySelectorAll('.testimonials-dot');
+
+        rebuildDots();
 
         function showTestimonialPage(page, animate) {
             var start = page * CARDS_PER_PAGE;
@@ -247,7 +253,16 @@ document.addEventListener('DOMContentLoaded', function() {
         var tResizeTimer;
         window.addEventListener('resize', function() {
             clearTimeout(tResizeTimer);
-            tResizeTimer = setTimeout(lockTestimonialsHeight, 200);
+            tResizeTimer = setTimeout(function() {
+                var newCardsPerPage = getCardsPerPage();
+                if (newCardsPerPage !== CARDS_PER_PAGE) {
+                    CARDS_PER_PAGE = newCardsPerPage;
+                    tTotalPages = Math.ceil(tCards.length / CARDS_PER_PAGE);
+                    tCurrentPage = 0;
+                    rebuildDots();
+                }
+                lockTestimonialsHeight();
+            }, 200);
         });
     }
 
@@ -256,11 +271,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (testimonialModal) {
         const tModalOverlay = testimonialModal.querySelector('.testimonial-modal-overlay');
+        const tModalContent = testimonialModal.querySelector('.testimonial-modal-content');
         const tModalClose = document.getElementById('testimonial-modal-close');
         const tModalText = document.getElementById('testimonial-modal-text');
         const tModalAvatar = document.getElementById('testimonial-modal-avatar').querySelector('span');
         const tModalName = document.getElementById('testimonial-modal-name');
         const tModalMeta = document.getElementById('testimonial-modal-meta');
+
+        function resetModalDragStyle(animate) {
+            tModalContent.style.transition = animate ? 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease' : 'none';
+            tModalContent.style.transform = '';
+            tModalContent.style.opacity = '';
+        }
 
         function openTestimonialModal(card) {
             const text = card.querySelector('.testimonial-text');
@@ -273,6 +295,7 @@ document.addEventListener('DOMContentLoaded', function() {
             tModalName.textContent = name ? name.textContent : '';
             tModalMeta.textContent = meta ? meta.textContent : '';
 
+            resetModalDragStyle(false);
             testimonialModal.classList.add('active');
             document.body.style.overflow = 'hidden';
         }
@@ -295,6 +318,74 @@ document.addEventListener('DOMContentLoaded', function() {
                 closeTestimonialModal();
             }
         });
+
+        // ==================== BALAYER POUR FERMER (uniquement horizontal, pour ne
+        // pas gêner le scroll vertical d'un long témoignage) ====================
+        var mDragging = false, mDirLocked = null, mStartX, mStartY, mLastX, mLastT, mVelocity, mDx = 0;
+
+        tModalContent.addEventListener('touchstart', function(e) {
+            if (e.touches.length !== 1) return;
+            mDragging = true;
+            mDirLocked = null;
+            mDx = 0;
+            mStartX = e.touches[0].clientX;
+            mStartY = e.touches[0].clientY;
+            mLastX = mStartX;
+            mLastT = performance.now();
+            mVelocity = 0;
+            tModalContent.style.transition = 'none';
+        }, { passive: true });
+
+        tModalContent.addEventListener('touchmove', function(e) {
+            if (!mDragging) return;
+            var x = e.touches[0].clientX;
+            var y = e.touches[0].clientY;
+            var dx = x - mStartX;
+            var dy = y - mStartY;
+
+            if (mDirLocked === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+                mDirLocked = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+            }
+            if (mDirLocked !== 'h') return;
+
+            e.preventDefault();
+            var now = performance.now();
+            var dt = now - mLastT || 16;
+            mVelocity = (x - mLastX) / dt;
+            mLastX = x;
+            mLastT = now;
+            mDx = dx;
+
+            tModalContent.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 20) + 'deg)';
+            tModalContent.style.opacity = Math.max(0, 1 - Math.abs(dx) / 320);
+        }, { passive: false });
+
+        function endModalDrag() {
+            if (!mDragging) return;
+            mDragging = false;
+
+            if (mDirLocked !== 'h') {
+                mDirLocked = null;
+                return;
+            }
+            mDirLocked = null;
+
+            if (Math.abs(mDx) > 120 || Math.abs(mVelocity) > 0.6) {
+                var dir = mDx > 0 ? 1 : -1;
+                tModalContent.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
+                tModalContent.style.transform = 'translateX(' + dir * window.innerWidth + 'px) rotate(' + dir * 20 + 'deg)';
+                tModalContent.style.opacity = '0';
+                setTimeout(function() {
+                    closeTestimonialModal();
+                    resetModalDragStyle(false);
+                }, 250);
+            } else {
+                resetModalDragStyle(true);
+            }
+        }
+
+        tModalContent.addEventListener('touchend', endModalDrag);
+        tModalContent.addEventListener('touchcancel', endModalDrag);
     }
 
     // ==================== AVIS - ROUE DE TÉMOIGNAGES (page Mariages) ====================
@@ -461,11 +552,11 @@ document.addEventListener('DOMContentLoaded', function() {
         qPrev.addEventListener('click', function() { normalizeLoopPosition(); goToQuote(closestQuoteIndex() - 1); });
         qNext.addEventListener('click', function() { normalizeLoopPosition(); goToQuote(closestQuoteIndex() + 1); });
 
-        // Balayage à la souris (glisser pour faire tourner la roue), avec inertie et aimantation au centre
+        // Balayage à la souris ou au doigt (glisser pour faire tourner la roue), avec inertie et aimantation au centre
         var qIsDown = false, qStartX, qScrollLeftStart, qMoved;
         var qLastX, qLastT, qVelocity, qInertiaId;
 
-        qTrack.addEventListener('mousedown', function(e) {
+        function startDrag(x) {
             cancelAnimationFrame(qAnimId);
             cancelAnimationFrame(qInertiaId);
             // Un enchaînement rapide de gestes peut annuler une animation avant qu'elle n'ait
@@ -475,12 +566,27 @@ document.addEventListener('DOMContentLoaded', function() {
             qIsDown = true;
             qMoved = false;
             qTrack.classList.add('dragging');
-            qStartX = e.pageX;
+            qStartX = x;
             qScrollLeftStart = qTrack.scrollLeft;
-            qLastX = e.pageX;
+            qLastX = x;
             qLastT = performance.now();
             qVelocity = 0;
-        });
+        }
+
+        function moveDrag(x) {
+            if (!qIsDown) return;
+            var now = performance.now();
+            var dt = now - qLastT || 16;
+            qVelocity = (x - qLastX) / dt;
+            qLastX = x;
+            qLastT = now;
+            var walk = x - qStartX;
+            if (Math.abs(walk) > 5) qMoved = true;
+            qTrack.scrollLeft = qScrollLeftStart - walk;
+            updateMagnet();
+        }
+
+        qTrack.addEventListener('mousedown', function(e) { startDrag(e.pageX); });
 
         function endDrag() {
             if (!qIsDown) return;
@@ -511,18 +617,24 @@ document.addEventListener('DOMContentLoaded', function() {
         qTrack.addEventListener('mousemove', function(e) {
             if (!qIsDown) return;
             e.preventDefault();
-
-            var now = performance.now();
-            var dt = now - qLastT || 16;
-            qVelocity = (e.pageX - qLastX) / dt;
-            qLastX = e.pageX;
-            qLastT = now;
-
-            var walk = e.pageX - qStartX;
-            if (Math.abs(walk) > 5) qMoved = true;
-            qTrack.scrollLeft = qScrollLeftStart - walk;
-            updateMagnet();
+            moveDrag(e.pageX);
         });
+
+        // Équivalent tactile (téléphone/tablette) du glisser-déposer à la souris ci-dessus :
+        // sans ces écouteurs, le balayage au doigt déclenche le scroll natif du navigateur,
+        // qui ignore l'aimantation au centre (updateMagnet/goToQuote) et le recalage de boucle.
+        qTrack.addEventListener('touchstart', function(e) {
+            startDrag(e.touches[0].pageX);
+        }, { passive: true });
+
+        qTrack.addEventListener('touchmove', function(e) {
+            if (!qIsDown) return;
+            moveDrag(e.touches[0].pageX);
+            if (qMoved) e.preventDefault();
+        }, { passive: false });
+
+        qTrack.addEventListener('touchend', endDrag);
+        qTrack.addEventListener('touchcancel', endDrag);
 
         // Empêche le clic/toggle de texte accidentel après un glissement
         qTrack.addEventListener('click', function(e) {
